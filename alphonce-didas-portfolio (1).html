@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alphonce Didas — Cybersecurity Analyst &amp; Ethical Hacker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#0B0F14;
+    --bg-panel:#10161D;
+    --bg-panel-2:#141C25;
+    --border:#1F2A35;
+    --border-soft:#182029;
+    --text:#E6EDF3;
+    --muted:#8B98A5;
+    --muted-2:#5C6B79;
+    --amber:#FFB454;
+    --cyan:#5EEAD4;
+    --amber-dim:rgba(255,180,84,0.12);
+    --cyan-dim:rgba(94,234,212,0.10);
+    --radius:10px;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --font-body:'Inter', sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(94,234,212,0.07), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(255,180,84,0.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  ::selection{ background:var(--amber); color:#0B0F14; }
+
+  :focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- Background grid texture ---------- */
+  .grid-veil{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse 900px 700px at 50% 0%, black, transparent 75%);
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(11,15,20,0.75);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1040px; margin:0 auto;
+  }
+  .nav-mark{
+    font-family:var(--font-mono); font-size:14px; font-weight:600;
+    color:var(--text); letter-spacing:0.02em; display:flex; align-items:center; gap:8px;
+  }
+  .nav-mark .dot{ width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+  .nav-links{ display:flex; gap:28px; font-family:var(--font-mono); font-size:13px; color:var(--muted); }
+  .nav-links a{ transition:color .15s ease; }
+  .nav-links a:hover{ color:var(--amber); }
+  .nav-cta{
+    font-family:var(--font-mono); font-size:12px; padding:8px 14px;
+    border:1px solid var(--border); border-radius:6px; color:var(--text);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .nav-cta:hover{ border-color:var(--amber); background:var(--amber-dim); }
+  @media (max-width:720px){ .nav-links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{ position:relative; z-index:1; padding:72px 0 56px; }
+  .hero-grid{
+    display:grid; grid-template-columns:1.15fr 0.85fr; gap:48px; align-items:start;
+  }
+  @media (max-width:860px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--cyan); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--cyan); opacity:.6; }
+
+  /* Terminal window */
+  .terminal{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:0 24px 60px -20px rgba(0,0,0,0.6);
+  }
+  .terminal-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:11px 14px; background:var(--bg-panel-2);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .terminal-bar span{ width:10px; height:10px; border-radius:50%; background:#2A3540; }
+  .terminal-title{
+    margin-left:8px; font-family:var(--font-mono); font-size:11px; color:var(--muted-2);
+  }
+  .terminal-body{
+    padding:22px 22px 26px;
+    font-family:var(--font-mono); font-size:14.5px; color:var(--muted);
+    min-height:210px;
+  }
+  .terminal-body .prompt{ color:var(--cyan); }
+  .terminal-body .out-name{
+    font-family:var(--font-display); font-weight:700; font-size:30px; color:var(--text);
+    display:block; margin:14px 0 6px;
+  }
+  .terminal-body .out-title{ color:var(--amber); display:block; margin-bottom:12px; }
+  .terminal-body .out-tags{ color:var(--muted); display:block; font-size:13px; }
+  .cursor{
+    display:inline-block; width:8px; height:16px; background:var(--cyan);
+    vertical-align:middle; margin-left:2px; animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .typewriter{ white-space:pre-wrap; word-break:break-word; }
+
+  @media (prefers-reduced-motion: reduce){
+    .cursor{ animation:none; }
+  }
+
+  /* Side card */
+  .id-card{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:26px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+  }
+  .avatar{
+    width:104px; height:104px; border-radius:50%;
+    background:linear-gradient(155deg, var(--cyan-dim), var(--amber-dim));
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-size:30px; font-weight:700; color:var(--text);
+    margin-bottom:16px;
+    position:relative;
+  }
+  .avatar::after{
+    content:'';
+    position:absolute; inset:-1px; border-radius:50%;
+    border:1px dashed rgba(94,234,212,0.35);
+  }
+  .id-card h1{
+    font-family:var(--font-display); font-size:20px; font-weight:700; color:var(--text);
+  }
+  .id-card .role{
+    font-family:var(--font-mono); font-size:12.5px; color:var(--amber); margin-top:6px; line-height:1.5;
+  }
+  .id-card p.bio{
+    margin-top:14px; font-size:14px; color:var(--muted); line-height:1.65;
+  }
+
+  .btn-row{ display:flex; gap:10px; margin-top:20px; width:100%; }
+  .btn{
+    flex:1; text-align:center; padding:11px 14px; border-radius:7px;
+    font-family:var(--font-mono); font-size:12.5px; font-weight:500;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary{ background:var(--amber); color:#141008; }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 8px 20px -6px rgba(255,180,84,0.5); }
+  .btn-ghost{ border:1px solid var(--border); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--cyan); background:var(--cyan-dim); }
+
+  .social-row{ display:flex; gap:10px; margin-top:18px; }
+  .social-btn{
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--muted); transition:border-color .15s ease, color .15s ease, transform .15s ease;
+  }
+  .social-btn:hover{ border-color:var(--cyan); color:var(--cyan); transform:translateY(-2px); }
+  .social-btn svg{ width:16px; height:16px; }
+
+  /* ---------- SECTION HEADER ---------- */
+  .section{ position:relative; z-index:1; padding:64px 0; border-top:1px solid var(--border-soft); }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:34px; flex-wrap:wrap; gap:10px; }
+  .section-head h2{ font-family:var(--font-display); font-size:26px; font-weight:700; }
+  .section-head .count{ font-family:var(--font-mono); font-size:12px; color:var(--muted-2); }
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  @media (max-width:860px){ .skills-grid{ grid-template-columns:repeat(2, 1fr); } }
+  @media (max-width:560px){ .skills-grid{ grid-template-columns:1fr; } }
+
+  .skill-card{
+    background:var(--bg-panel); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; transition:border-color .15s ease, transform .15s ease;
+  }
+  .skill-card:hover{ border-color:var(--cyan); transform:translateY(-3px); }
+  .skill-card .sk-head{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .sk-icon{
+    width:30px; height:30px; border-radius:7px; background:var(--cyan-dim);
+    display:flex; align-items:center; justify-content:center; color:var(--cyan); flex-shrink:0;
+  }
+  .sk-icon svg{ width:16px; height:16px; }
+  .skill-card h3{ font-family:var(--font-display); font-size:15px; font-weight:600; }
+  .tag-list{ display:flex; flex-wrap:wrap; gap:7px; }
+  .tag{
+    font-family:var(--font-mono); font-size:11.5px; color:var(--muted);
+    border:1px solid var(--border-soft); padding:5px 9px; border-radius:5px;
+    background:var(--bg-panel-2);
+  }
+
+  /* ---------- PROJECTS ---------- */
+  .projects-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  @media (max-width:720px){ .projects-grid{ grid-template-columns:1fr; } }
+
+  .case-card{
+    background:var(--bg-panel); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; position:relative; overflow:hidden;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .case-card:hover{ border-color:var(--amber); transform:translateY(-3px); }
+  .case-id{
+    font-family:var(--font-mono); font-size:11px; color:var(--amber);
+    letter-spacing:0.08em; margin-bottom:10px; display:block;
+  }
+  .case-card h3{ font-family:var(--font-display); font-size:17px; font-weight:600; margin-bottom:8px; }
+  .case-card p{ font-size:13.5px; color:var(--muted); margin-bottom:16px; }
+  .case-link{
+    font-family:var(--font-mono); font-size:12.5px; color:var(--cyan);
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .case-link svg{ width:12px; height:12px; transition:transform .15s ease; }
+  .case-card:hover .case-link svg{ transform:translate(2px,-2px); }
+
+  .case-card.full{ grid-column:1 / -1; }
+
+  /* ---------- ARTICLES ---------- */
+  .log-list{ display:flex; flex-direction:column; border-top:1px solid var(--border-soft); }
+  .log-entry{
+    display:grid; grid-template-columns:120px 1fr auto; align-items:center; gap:20px;
+    padding:20px 6px; border-bottom:1px solid var(--border-soft);
+    transition:background .15s ease, padding-left .15s ease;
+  }
+  .log-entry:hover{ background:var(--bg-panel); padding-left:14px; }
+  .log-date{ font-family:var(--font-mono); font-size:12px; color:var(--muted-2); }
+  .log-main h3{
+    font-family:var(--font-display); font-size:16.5px; font-weight:600; margin-bottom:5px;
+    color:var(--text);
+  }
+  .log-main p{ font-size:13.5px; color:var(--muted); }
+  .log-tag{
+    font-family:var(--font-mono); font-size:10.5px; color:var(--cyan);
+    border:1px solid var(--border); padding:3px 8px; border-radius:5px;
+    margin-right:8px; white-space:nowrap;
+  }
+  .log-link{
+    font-family:var(--font-mono); font-size:12px; color:var(--amber);
+    display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  }
+  .log-link svg{ width:11px; height:11px; transition:transform .15s ease; }
+  .log-entry:hover .log-link svg{ transform:translate(2px,-2px); }
+  @media (max-width:640px){
+    .log-entry{ grid-template-columns:1fr; gap:8px; }
+    .log-link{ justify-self:start; }
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact-panel{
+    background:var(--bg-panel); border:1px solid var(--border); border-radius:var(--radius);
+    padding:44px; text-align:center; position:relative; overflow:hidden;
+  }
+  .contact-panel::before{
+    content:'';
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse 500px 200px at 50% 0%, var(--cyan-dim), transparent 70%);
+    pointer-events:none;
+  }
+  .contact-panel h2{ font-family:var(--font-display); font-size:28px; font-weight:700; margin-bottom:10px; }
+  .contact-panel p{ color:var(--muted); font-size:14.5px; margin-bottom:26px; }
+  .email-pill{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:var(--font-mono); font-size:14px; color:var(--text);
+    background:var(--bg-panel-2); border:1px solid var(--border);
+    padding:13px 20px; border-radius:999px; cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .email-pill:hover{ border-color:var(--amber); background:var(--amber-dim); }
+  .email-pill svg{ width:15px; height:15px; color:var(--amber); }
+  .copy-note{
+    display:block; margin-top:12px; font-family:var(--font-mono); font-size:11.5px; color:var(--muted-2);
+    height:14px;
+  }
+
+  footer{
+    position:relative; z-index:1;
+    padding:28px 0 40px; text-align:center;
+    font-family:var(--font-mono); font-size:11.5px; color:var(--muted-2);
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-veil"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-mark"><span class="dot"></span>ALPHONCE.DIDAS</div>
+    <div class="nav-links">
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#articles">Articles</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="nav-cta" href="#contact">Email me</a>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="eyebrow">whoami — security &amp; forensics profile</div>
+  <div class="hero-grid">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span></span><span></span><span></span>
+        <span class="terminal-title">alphonce@sec-ops: ~</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="prompt">$</span> whoami</div>
+        <span class="out-name" id="typeName"></span>
+        <span class="out-title" id="typeRole"></span>
+        <span class="out-tags" id="typeTags"></span>
+        <div style="margin-top:18px;"><span class="prompt">$</span> cat bio.txt<span class="cursor" id="finalCursor"></span></div>
+        <p style="margin-top:10px; color:var(--muted); font-size:13.5px; max-width:52ch;">
+          I secure web applications, defend network infrastructures, and investigate digital security incidents.
+          Bridging the gap between robust software engineering and proactive threat defense, I focus on building
+          resilient systems and cultivating strong security cultures.
+        </p>
+      </div>
+    </div>
+
+    <div class="id-card">
+      <div class="avatar">AD</div>
+      <h1>Alphonce Didas</h1>
+      <div class="role">Cybersecurity Analyst &amp; Ethical Hacker<br>Digital Forensics · Python · Blockchain</div>
+      <p class="bio">Based in the field, working across offense and defense — from incident response to secure application development.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="mailto:blackcyb3r29@gmail.com">Email Me</a>
+        <a class="btn btn-ghost" href="https://github.com/your-github-username" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="social-row">
+        <a class="social-btn" href="https://www.linkedin.com/in/alphonce-didas-787aa1271/" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+        </a>
+        <a class="social-btn" href="https://github.com/your-github-username" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.5 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.46-1.2-1.11-1.52-1.11-1.52-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.11 2.91.85.09-.67.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.9-1.33 2.74-1.05 2.74-1.05.56 1.41.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .28.18.6.69.5A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+        </a>
+        <a class="social-btn" href="https://medium.com/@your-medium-handle" target="_blank" rel="noopener" aria-label="Medium">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h.94l4.98 8.6L15.4 5h4.1a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19.5 19h-1.02V9.9l-4.02 6.95h-1.42L8.98 9.9V19H4.5A1.5 1.5 0 0 1 3 17.5v-11z"/></svg>
+        </a>
+        <a class="social-btn" href="https://discord.com/users/your-discord-id" target="_blank" rel="noopener" aria-label="Discord">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 5.4A17.7 17.7 0 0 0 15.9 4l-.3.6a13 13 0 0 1 3.8 1.5 15.6 15.6 0 0 0-13.8 0A13 13 0 0 1 9.4 4.6L9.1 4a17.6 17.6 0 0 0-4.4 1.4C2.1 9 1.4 12.5 1.7 16a17.9 17.9 0 0 0 5.1 2.6l.7-1.1a11.5 11.5 0 0 1-1.8-.9l.4-.3a12.6 12.6 0 0 0 11.8 0l.4.3c-.6.3-1.2.6-1.8.9l.7 1.1A17.9 17.9 0 0 0 22.3 16c.4-4-.6-7.5-2-10.6zM9 13.8c-.8 0-1.4-.7-1.4-1.6S8.2 10.6 9 10.6s1.5.7 1.4 1.6c0 .9-.6 1.6-1.4 1.6zm6 0c-.8 0-1.4-.7-1.4-1.6s.6-1.6 1.4-1.6 1.5.7 1.4 1.6c0 .9-.6 1.6-1.4 1.6z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="skills">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Skills &amp; Tooling</h2>
+      <span class="count">6 modules loaded</span>
+    </div>
+    <div class="skills-grid">
+
+      <div class="skill-card">
+        <div class="sk-head">
+          <div class="sk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-4z"/></svg></div>
+          <h3>Cybersecurity</h3>
+        </div>
+        <div class="tag-list">
+          <span class="tag">Kali Linux</span><span class="tag">Nmap</span><span class="tag">Burp Suite</span>
+          <span class="tag">Metasploit</span><span class="tag">OWASP ZAP</span><span class="tag">SQLmap</span>
+          <span class="tag">Nikto</span><span class="tag">John the Ripper</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-head">
+          <div class="sk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
+          <h3>Network Security</h3>
+        </div>
+        <div class="tag-list">
+          <span class="tag">Wireshark</span><span class="tag">tcpdump</span><span class="tag">Snort</span>
+          <span class="tag">Netcat</span><span class="tag">Firewall Config</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-head">
+          <div class="sk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17h16M4 12h16M4 7h16"/></svg></div>
+          <h3>Linux</h3>
+        </div>
+        <div class="tag-list">
+          <span class="tag">Kali Linux</span><span class="tag">Ubuntu</span><span class="tag">Bash Scripting</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-head">
+          <div class="sk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></div>
+          <h3>Web Development</h3>
+        </div>
+        <div class="tag-list">
+          <span class="tag">HTML</span><span class="tag">Tailwind CSS</span><span class="tag">JavaScript</span>
+          <span class="tag">React.js</span><span class="tag">Python</span><span class="tag">Flask</span>
+          <span class="tag">PHP</span><span class="tag">MongoDB</span><span class="tag">PostgreSQL</span><span class="tag">MySQL</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-head">
+          <div class="sk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4v7h7V4zM20 4h-7v7h7V4zM11 13H4v7h7v-7zM20 13h-7v7h7v-7z"/></svg></div>
+          <h3>Digital Forensics</h3>
+        </div>
+        <div class="tag-list">
+          <span class="tag">Autopsy</span><span class="tag">FTK Imager</span><span class="tag">Volatility</span>
+          <span class="tag">File System Analysis</span><span class="tag">Evidence Recovery</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="sk-head">
+          <div class="sk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
+          <h3>Server Administration</h3>
+        </div>
+        <div class="tag-list">
+          <span class="tag">Windows Server</span><span class="tag">Ubuntu Server</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Case Files / Projects</h2>
+      <span class="count">5 repositories</span>
+    </div>
+    <div class="projects-grid">
+
+      <div class="case-card">
+        <span class="case-id">CASE-001</span>
+        <h3>Network Intrusion Detection Toolkit</h3>
+        <p>Python-based traffic analyzer that flags anomalous network behavior using packet inspection heuristics.</p>
+        <a class="case-link" href="https://github.com/your-github-username/network-ids-toolkit" target="_blank" rel="noopener">View repo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+
+      <div class="case-card">
+        <span class="case-id">CASE-002</span>
+        <h3>Blockchain-Based Voting System</h3>
+        <p>Tamper-evident voting platform built on a lightweight blockchain to guarantee ballot integrity.</p>
+        <a class="case-link" href="https://github.com/your-github-username/blockchain-voting" target="_blank" rel="noopener">View repo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+
+      <div class="case-card">
+        <span class="case-id">CASE-003</span>
+        <h3>Automated Malware Analysis Sandbox</h3>
+        <p>Isolated sandbox environment that executes and profiles suspicious binaries to log behavioral indicators.</p>
+        <a class="case-link" href="https://github.com/your-github-username/malware-sandbox" target="_blank" rel="noopener">View repo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+
+      <div class="case-card">
+        <span class="case-id">CASE-004</span>
+        <h3>Web Application Vulnerability Scanner</h3>
+        <p>Flask-powered scanner that audits web apps against OWASP Top 10 risks and generates report summaries.</p>
+        <a class="case-link" href="https://github.com/your-github-username/web-vuln-scanner" target="_blank" rel="noopener">View repo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+
+      <div class="case-card full">
+        <span class="case-id">CASE-005</span>
+        <h3>Digital Evidence Chain-of-Custody Tracker</h3>
+        <p>Web app for logging, timestamping, and hashing digital evidence to maintain an auditable chain of custody throughout an investigation.</p>
+        <a class="case-link" href="https://github.com/your-github-username/evidence-custody-tracker" target="_blank" rel="noopener">View repo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="articles">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Articles &amp; Publications</h2>
+      <span class="count">field notes on Medium</span>
+    </div>
+    <div class="log-list">
+
+      <a class="log-entry" href="https://medium.com/@your-medium-handle/article-one" target="_blank" rel="noopener">
+        <span class="log-date">2026.01</span>
+        <div class="log-main">
+          <h3>Anatomy of a Web App Breach: A Walkthrough</h3>
+          <p><span class="log-tag">Web Security</span>Tracing an OWASP Top 10 exploit chain from recon to remediation.</p>
+        </div>
+        <span class="log-link">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="log-entry" href="https://medium.com/@your-medium-handle/article-two" target="_blank" rel="noopener">
+        <span class="log-date">2025.11</span>
+        <div class="log-main">
+          <h3>Reconstructing a Timeline from Disk Images</h3>
+          <p><span class="log-tag">Digital Forensics</span>A practical guide to file system analysis and evidence recovery.</p>
+        </div>
+        <span class="log-link">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="log-entry" href="https://medium.com/@your-medium-handle/article-three" target="_blank" rel="noopener">
+        <span class="log-date">2025.08</span>
+        <div class="log-main">
+          <h3>Smart Contracts, Real Risks: Auditing Basics</h3>
+          <p><span class="log-tag">Blockchain</span>What I look for when reviewing blockchain applications for security flaws.</p>
+        </div>
+        <span class="log-link">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
+
+      <a class="log-entry" href="https://medium.com/@your-medium-handle/article-four" target="_blank" rel="noopener">
+        <span class="log-date">2025.05</span>
+        <div class="log-main">
+          <h3>From CTF to Bug Bounty: Lessons Learned</h3>
+          <p><span class="log-tag">CTF &amp; Bug Bounty</span>How competitive hacking sharpened my approach to real-world vulnerability research.</p>
+        </div>
+        <span class="log-link">Read <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="wrap">
+    <div class="contact-panel">
+      <h2>Open to security &amp; engineering roles</h2>
+      <p>Have an incident, a project, or an opportunity in mind? Drop a line.</p>
+      <div class="email-pill" id="emailPill" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="m3 6 9 7 9-7"/></svg>
+        blackcyb3r29@gmail.com
+      </div>
+      <span class="copy-note" id="copyNote"></span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © <span id="year"></span> Alphonce Didas — Built with intent, not templates.
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Typing animation for terminal hero
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nameEl = document.getElementById('typeName');
+  const roleEl = document.getElementById('typeRole');
+  const tagsEl = document.getElementById('typeTags');
+  const cursor = document.getElementById('finalCursor');
+
+  const NAME = "Alphonce Didas";
+  const ROLE = "Cybersecurity Analyst & Ethical Hacker";
+  const TAGS = "Digital Forensics · Python · Blockchain";
+
+  function typeInto(el, text, speed, cb){
+    if(reduceMotion){ el.textContent = text; if(cb) cb(); return; }
+    let i = 0;
+    el.textContent = '';
+    const t = setInterval(() => {
+      el.textContent += text[i];
+      i++;
+      if(i >= text.length){ clearInterval(t); if(cb) cb(); }
+    }, speed);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    typeInto(nameEl, NAME, 45, () => {
+      typeInto(roleEl, ROLE, 22, () => {
+        typeInto(tagsEl, TAGS, 18);
+      });
+    });
+  });
+
+  // Copy email on click
+  const pill = document.getElementById('emailPill');
+  const note = document.getElementById('copyNote');
+  function copyEmail(){
+    const email = "blackcyb3r29@gmail.com";
+    navigator.clipboard?.writeText(email).then(() => {
+      note.textContent = "Copied to clipboard";
+      setTimeout(() => note.textContent = '', 2000);
+    }).catch(() => {
+      window.location.href = "mailto:" + email;
+    });
+  }
+  pill.addEventListener('click', copyEmail);
+  pill.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); copyEmail(); } });
+</script>
+
+</body>
+</html>
